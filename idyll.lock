@@ -1,0 +1,16 @@
+# Written by idyll. Commit this file: it is what makes a build on
+# another machine the build you tested. Change it with `idyll update`.
+
+version = 1
+
+[[package]]
+name = "Anstyle"
+source = "git+https://github.com/idyll-org/Bloom?branch=main"
+rev = "f7309225fc0c78cf84652821d62733564ebb08c7"
+tree = "9aae5b33b393419cd83294b1ce97add00229d655"
+
+[[package]]
+name = "UnicodeWidth"
+source = "git+https://github.com/idyll-org/UnicodeWidth?branch=main"
+rev = "fa8f2d4e32e84b8a677eb5fc1d2e5a5bc118fa92"
+tree = "9d46dfb66c2f6228d868a4894d367bcb676f18f4"

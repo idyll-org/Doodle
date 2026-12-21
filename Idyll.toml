@@ -1,0 +1,7 @@
+[package]
+name = "Doodle"
+version = "0.1.2"
+
+[dependencies]
+Anstyle = { git = "https://github.com/idyll-org/Bloom", branch = "main" }
+UnicodeWidth = { git = "https://github.com/idyll-org/UnicodeWidth", branch = "main" }
