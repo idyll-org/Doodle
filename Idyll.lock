@@ -6,8 +6,8 @@ version = 1
 [[package]]
 name = "Anstyle"
 source = "git+https://github.com/idyll-org/Bloom?branch=main"
-rev = "f7309225fc0c78cf84652821d62733564ebb08c7"
-tree = "9aae5b33b393419cd83294b1ce97add00229d655"
+rev = "4961a05c800bf18e3f62b06e7af05737c29f3ca1"
+tree = "e940eb68a83986a59609241751ba1c3f00051e0b"
 
 [[package]]
 name = "UnicodeWidth"
