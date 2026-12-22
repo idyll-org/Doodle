@@ -139,8 +139,10 @@ empty = Cell " " ""
 @pub
 blank : Int -> Int -> Buffer
 blank w h =
-  Buffer (max 0 w) (max 0 h) (V.map (\y ->
-    V.map (\x -> empty) (V.range 0 (max 0 w))) (V.range 0 (max 0 h)))
+  Buffer
+    (max 0 w)
+    (max 0 h)
+    (V.map (\y -> V.map (\x -> empty) (V.range 0 (max 0 w))) (V.range 0 (max 0 h)))
 
 @pub
 width : Buffer -> Int
