@@ -203,10 +203,10 @@ placeChar r on acc c =
           in (if w1 == 2 then V.set first (at + 1) (Cell "" on) else first, at + w1)
 
 writeWithin : Buffer -> Rect -> Int -> Int -> Style -> String -> Buffer
-writeWithin b r x y style text =
-  if y < r.y or y >= r.y + r.h or r.w <= 0
-    then b
-    else case V.get (rowsOf b) y of
+writeWithin b r x y style text
+  | y < r.y or y >= r.y + r.h or r.w <= 0 = b
+  | otherwise =
+    case V.get (rowsOf b) y of
       Nothing -> b
       Just row ->
         let
@@ -217,10 +217,10 @@ writeWithin b r x y style text =
 
 -- A mark that goes on the character before it, put with it.
 joined : Vector Cell -> Int -> Rect -> Char -> Vector Cell
-joined cells at r c =
-  if at < r.x or at >= r.x + r.w
-    then cells
-    else case V.get cells at of
+joined cells at r c
+  | at < r.x or at >= r.x + r.w = cells
+  | otherwise =
+    case V.get cells at of
       Just (Cell t on) ->
         if S.isEmpty t then cells else V.set cells at (Cell (t ++ C.toString c) on)
       Nothing -> cells
@@ -236,10 +236,10 @@ fill b r style ch =
 -- A border around `r`, its corners round, and `title` in its top edge.
 @pub
 border : Buffer -> Rect -> Style -> String -> Buffer
-border b r style title =
-  if r.w < 2 or r.h < 2
-    then b
-    else let
+border b r style title
+  | r.w < 2 or r.h < 2 = b
+  | otherwise =
+    let
       across = S.repeat "─" (r.w - 2)
       top = writeIn b r 0 0 style ("╭" ++ across ++ "╮")
       bottom = writeIn top r 0 (r.h - 1) style ("╰" ++ across ++ "╯")
@@ -277,10 +277,10 @@ wrapStep w acc word =
 -- A line as rows no wider than `w`.
 @pub
 wrapped : Int -> String -> Vector String
-wrapped w line =
-  if w <= 0
-    then V.empty
-    else let
+wrapped w line
+  | w <= 0 = V.empty
+  | otherwise =
+    let
       words = V.filter (\s -> not (S.isEmpty s)) (V.fromList (S.split " " line))
     in case V.foldl (\acc word -> wrapStep w acc word) (V.empty, "") words of
       (out, cur) -> if S.isEmpty cur and not (V.isEmpty out) then out else V.pushBack out cur
@@ -324,8 +324,9 @@ listRow r items selected chosen first buf i =
 -- one of them: it is kept in the middle until the list's end is in sight.
 @pub
 firstShown : Int -> Int -> Int -> Int
-firstShown rows count selected =
-  if count <= rows or rows <= 0 then 0 else max 0 (min (count - rows) (selected - rows / 2))
+firstShown rows count selected
+  | count <= rows or rows <= 0 = 0
+  | otherwise = max 0 (min (count - rows) (selected - rows / 2))
 
 -- --- what shows it -----------------------------------------------------------
 
@@ -404,11 +405,12 @@ rowChanged x y old new i =
 -- and columns count from 0. A buffer of another size is written whole.
 @pub
 changed : Int -> Int -> Buffer -> Buffer -> String
-changed x y old new =
-  if width old != width new or height old != height new
-    then S.join "" (V.toList (V.map (\i ->
+changed x y old new
+  | width old != width new or height old != height new =
+    S.join "" (V.toList (V.map (\i ->
       moveTo x (y + i) ++ V.getOr "" (lines new) i) (V.range 0 (height new))))
-    else S.join "" (V.toList (V.map (\i -> rowChanged x y old new i) (V.range 0 (height new))))
+  | otherwise =
+    S.join "" (V.toList (V.map (\i -> rowChanged x y old new i) (V.range 0 (height new))))
 
 sameCell : Maybe Cell -> Maybe Cell -> Bool
 sameCell a b =
@@ -433,19 +435,27 @@ moveTo x y = "\x1b[${y + 1};${x + 1}H"
 
 @pub
 up : Int -> String
-up n = if n <= 0 then "" else "\x1b[${n}A"
+up n
+  | n <= 0 = ""
+  | otherwise = "\x1b[${n}A"
 
 @pub
 down : Int -> String
-down n = if n <= 0 then "" else "\x1b[${n}B"
+down n
+  | n <= 0 = ""
+  | otherwise = "\x1b[${n}B"
 
 @pub
 right : Int -> String
-right n = if n <= 0 then "" else "\x1b[${n}C"
+right n
+  | n <= 0 = ""
+  | otherwise = "\x1b[${n}C"
 
 @pub
 left : Int -> String
-left n = if n <= 0 then "" else "\x1b[${n}D"
+left n
+  | n <= 0 = ""
+  | otherwise = "\x1b[${n}D"
 
 -- The cursor to column `x` of the line it is on.
 @pub
