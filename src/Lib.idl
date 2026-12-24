@@ -342,12 +342,10 @@ plain b = V.map (\row -> S.join "" (V.toList (V.map cellText row))) (rowsOf b)
 showStep : Vector Cell -> (String, String) -> Int -> (String, String)
 showStep row acc i =
   case (acc, V.get row i) of
-    ((out, on), Just (Cell t style)) ->
-      if S.isEmpty t
-        then (out, on)
-        else if style == on
-          then (out ++ t, on)
-          else (out ++ (if S.isEmpty on then "" else A.reset) ++ style ++ t, style)
+    ((out, on), Just (Cell t style))
+      | S.isEmpty t -> (out, on)
+      | style == on -> (out ++ t, on)
+      | otherwise -> (out ++ (if S.isEmpty on then "" else A.reset) ++ style ++ t, style)
     (same, Nothing) -> same
 
 -- A row as the text that shows it: each run of cells of one style, the style
