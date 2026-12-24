@@ -74,8 +74,7 @@ data Size = Cells Int | Percent Int | Share
 @pub
 columns : Rect -> Vector Size -> Vector Rect
 columns r sizes =
-  let
-    ws = lengths r.w sizes
+  let ws = lengths r.w sizes
   in fst (V.foldl (\(acc : (Vector Rect, Int)) w ->
     case acc of { (out, x) -> (V.pushBack out (rect x r.y w r.h), x + w) }) (V.empty, r.x) ws)
 
@@ -83,8 +82,7 @@ columns r sizes =
 @pub
 rows : Rect -> Vector Size -> Vector Rect
 rows r sizes =
-  let
-    hs = lengths r.h sizes
+  let hs = lengths r.h sizes
   in fst (V.foldl (\(acc : (Vector Rect, Int)) h ->
     case acc of { (out, y) -> (V.pushBack out (rect r.x y r.w h), y + h) }) (V.empty, r.y) hs)
 
@@ -99,28 +97,26 @@ fixedLength total s =
 -- is left shared out, the first shares a cell more when it does not divide.
 lengths : Int -> Vector Size -> Vector Int
 lengths total sizes =
-  let
-    fixed = V.map (\s -> fixedLength total s) sizes
-    capped =
-      fst (V.foldl (\(acc : (Vector Int, Int)) n ->
-        case acc of {
-          (out, left) ->
-            if n < 0
-              then (V.pushBack out n, left)
-              else (V.pushBack out (min n left), left - min n left) }) (V.empty, total) fixed)
-    left = total - V.foldl (\acc n -> if n < 0 then acc else acc + n) 0 capped
-    shares = V.len (V.filter (\n -> n < 0) capped)
+  let fixed = V.map (\s -> fixedLength total s) sizes
+      capped =
+        fst (V.foldl (\(acc : (Vector Int, Int)) n ->
+          case acc of {
+            (out, left) ->
+              if n < 0
+                then (V.pushBack out n, left)
+                else (V.pushBack out (min n left), left - min n left) }) (V.empty, total) fixed)
+      left = total - V.foldl (\acc n -> if n < 0 then acc else acc + n) 0 capped
+      shares = V.len (V.filter (\n -> n < 0) capped)
   in if shares == 0
     then capped
-    else let
-      each = left / shares
-      extra = left - each * shares
-    in fst (V.foldl (\(acc : (Vector Int, Int)) n ->
-      case acc of {
-        (out, k) ->
-          if n < 0
-            then (V.pushBack out (each + (if k < extra then 1 else 0)), k + 1)
-            else (V.pushBack out n, k) }) (V.empty, 0) capped)
+    else let each = left / shares
+             extra = left - each * shares
+         in fst (V.foldl (\(acc : (Vector Int, Int)) n ->
+           case acc of {
+             (out, k) ->
+               if n < 0
+                 then (V.pushBack out (each + (if k < extra then 1 else 0)), k + 1)
+                 else (V.pushBack out n, k) }) (V.empty, 0) capped)
 
 -- --- a buffer ----------------------------------------------------------------
 
@@ -182,9 +178,8 @@ writeSpans b r x y spans =
 -- `r`, less what of it is outside `b`.
 clipped : Buffer -> Rect -> Rect
 clipped b r =
-  let
-    x0 = max 0 r.x
-    y0 = max 0 r.y
+  let x0 = max 0 r.x
+      y0 = max 0 r.y
   in rect x0 y0 (min (width b) (r.x + r.w) - x0) (min (height b) (r.y + r.h) - y0)
 
 -- One character placed: the cells so far and the column it goes in.
@@ -192,15 +187,13 @@ placeChar : Rect -> String -> (Vector Cell, Int) -> Char -> (Vector Cell, Int)
 placeChar r on acc c =
   case acc of
     (cells, at) ->
-      let
-        w1 = M.withDefault 1 (W.charWidth c)
+      let w1 = M.withDefault 1 (W.charWidth c)
       in if w1 == 0
         then (joined cells (at - 1) r c, at)
         else if at < r.x or at + w1 > r.x + r.w
           then (cells, at + w1)
-          else let
-            first = V.set cells at (Cell (C.toString c) on)
-          in (if w1 == 2 then V.set first (at + 1) (Cell "" on) else first, at + w1)
+          else let first = V.set cells at (Cell (C.toString c) on)
+               in (if w1 == 2 then V.set first (at + 1) (Cell "" on) else first, at + w1)
 
 writeWithin : Buffer -> Rect -> Int -> Int -> Style -> String -> Buffer
 writeWithin b r x y style text
@@ -209,10 +202,9 @@ writeWithin b r x y style text
     case V.get (rowsOf b) y of
       Nothing -> b
       Just row ->
-        let
-          on = A.render style
-          cs = V.takeWhile (\c -> C.code c != 10) (V.fromList (S.chars text))
-          placed = V.foldl (\acc c -> placeChar r on acc c) (row, x) cs
+        let on = A.render style
+            cs = V.takeWhile (\c -> C.code c != 10) (V.fromList (S.chars text))
+            placed = V.foldl (\acc c -> placeChar r on acc c) (row, x) cs
         in Buffer (width b) (height b) (V.set (rowsOf b) y (fst placed))
 
 -- A mark that goes on the character before it, put with it.
@@ -229,8 +221,7 @@ joined cells at r c
 @pub
 fill : Buffer -> Rect -> Style -> String -> Buffer
 fill b r style ch =
-  let
-    c = clipped b r
+  let c = clipped b r
   in V.foldl (\buf y -> writeWithin buf c c.x y style (S.repeat ch c.w)) b (V.range c.y (c.y + c.h))
 
 -- A border around `r`, its corners round, and `title` in its top edge.
@@ -239,13 +230,12 @@ border : Buffer -> Rect -> Style -> String -> Buffer
 border b r style title
   | r.w < 2 or r.h < 2 = b
   | otherwise =
-    let
-      across = S.repeat "─" (r.w - 2)
-      top = writeIn b r 0 0 style ("╭" ++ across ++ "╮")
-      bottom = writeIn top r 0 (r.h - 1) style ("╰" ++ across ++ "╯")
-      sides =
-        V.foldl (\buf y ->
-          writeIn (writeIn buf r 0 y style "│") r (r.w - 1) y style "│") bottom (V.range 1 (r.h - 1))
+    let across = S.repeat "─" (r.w - 2)
+        top = writeIn b r 0 0 style ("╭" ++ across ++ "╮")
+        bottom = writeIn top r 0 (r.h - 1) style ("╰" ++ across ++ "╯")
+        sides =
+          V.foldl (\buf y ->
+            writeIn (writeIn buf r 0 y style "│") r (r.w - 1) y style "│") bottom (V.range 1 (r.h - 1))
     in if S.isEmpty title or r.w < 6
       then sides
       else writeIn sides (rect (r.x + 2) r.y (r.w - 4) 1) 0 0 style (" " ++ title ++ " ")
@@ -255,8 +245,7 @@ border b r style title
 @pub
 paragraph : Buffer -> Rect -> Style -> String -> Buffer
 paragraph b r style text =
-  let
-    lines = V.concatMap (\l -> wrapped r.w l) (V.fromList (S.split "\n" text))
+  let lines = V.concatMap (\l -> wrapped r.w l) (V.fromList (S.split "\n" text))
   in V.foldl (\buf i ->
     writeIn buf r 0 i style (V.getOr "" lines i)) b (V.range 0 (min r.h (V.len lines)))
 
@@ -265,14 +254,12 @@ wrapStep : Int -> (Vector String, String) -> String -> (Vector String, String)
 wrapStep w acc word =
   case acc of
     (out, cur) ->
-      let
-        fits = if S.isEmpty cur then W.width word <= w else W.width cur + 1 + W.width word <= w
+      let fits = if S.isEmpty cur then W.width word <= w else W.width cur + 1 + W.width word <= w
       in if fits
         then (out, if S.isEmpty cur then word else cur ++ " " ++ word)
-        else let
-          out2 = if S.isEmpty cur then out else V.pushBack out cur
-          pieces = chopped w word
-        in (V.append out2 (V.take pieces (V.len pieces - 1)), V.getOr "" pieces (V.len pieces - 1))
+        else let out2 = if S.isEmpty cur then out else V.pushBack out cur
+                 pieces = chopped w word
+             in (V.append out2 (V.take pieces (V.len pieces - 1)), V.getOr "" pieces (V.len pieces - 1))
 
 -- A line as rows no wider than `w`.
 @pub
@@ -280,8 +267,7 @@ wrapped : Int -> String -> Vector String
 wrapped w line
   | w <= 0 = V.empty
   | otherwise =
-    let
-      words = V.filter (\s -> not (S.isEmpty s)) (V.fromList (S.split " " line))
+    let words = V.filter (\s -> not (S.isEmpty s)) (V.fromList (S.split " " line))
     in case V.foldl (\acc word -> wrapStep w acc word) (V.empty, "") words of
       (out, cur) -> if S.isEmpty cur and not (V.isEmpty out) then out else V.pushBack out cur
 
@@ -290,8 +276,7 @@ chopStep : Int -> (Vector String, String, Int) -> Char -> (Vector String, String
 chopStep w acc c =
   case acc of
     (out, cur, at) ->
-      let
-        cw = M.withDefault 1 (W.charWidth c)
+      let cw = M.withDefault 1 (W.charWidth c)
       in if at + cw > w and not (S.isEmpty cur)
         then (V.pushBack out cur, C.toString c, cw)
         else (out, cur ++ C.toString c, at + cw)
@@ -307,8 +292,7 @@ chopped w word =
 @pub
 list : Buffer -> Rect -> Vector (String, Style) -> Int -> Style -> Buffer
 list b r items selected chosen =
-  let
-    first = firstShown r.h (V.len items) selected
+  let first = firstShown r.h (V.len items) selected
   in V.foldl (\buf i -> listRow r items selected chosen first buf i) b (V.range 0 r.h)
 
 listRow : Rect -> Vector (String, Style) -> Int -> Style -> Int -> Buffer -> Int -> Buffer
@@ -374,8 +358,7 @@ shown b = S.join "\r\n" (V.toList (lines b))
 @pub
 below : Buffer -> String
 below b =
-  let
-    h = height b
+  let h = height b
   in if h == 0
     then ""
     else S.repeat "\n" h ++ up h ++ "\r" ++ S.join "" (V.toList (V.map (\l ->
@@ -389,10 +372,9 @@ eraseBelow = "\x1b7\n\r\x1b[J\x1b8"
 -- The text that shows row `i` of `new` where it differs from `old`.
 rowChanged : Int -> Int -> Buffer -> Buffer -> Int -> String
 rowChanged x y old new i =
-  let
-    a = V.getOr V.empty (rowsOf old) i
-    c = V.getOr V.empty (rowsOf new) i
-    cols = V.filter (\j -> not (sameCell (V.get a j) (V.get c j))) (V.range 0 (V.len c))
+  let a = V.getOr V.empty (rowsOf old) i
+      c = V.getOr V.empty (rowsOf new) i
+      cols = V.filter (\j -> not (sameCell (V.get a j) (V.get c j))) (V.range 0 (V.len c))
   in case (V.get cols 0, V.last cols) of -- A character two cells wide is written from its first.
     (Just from, Just to) ->
       moveTo (x + wideStart c from) (y + i) ++ rowShown c (wideStart c from) (to + 1)
