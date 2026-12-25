@@ -203,7 +203,7 @@ writeWithin b r x y style text
       Nothing -> b
       Just row ->
         let on = A.render style
-            cs = V.takeWhile (\c -> C.code c != 10) (V.fromList (S.chars text))
+            cs = text |> S.chars |> V.fromList |> V.takeWhile (\c -> C.code c != 10)
             placed = V.foldl (\acc c -> placeChar r on acc c) (row, x) cs
         in Buffer (width b) (height b) (V.set (rowsOf b) y (fst placed))
 
@@ -245,7 +245,7 @@ border b r style title
 @pub
 paragraph : Buffer -> Rect -> Style -> String -> Buffer
 paragraph b r style text =
-  let lines = V.concatMap (\l -> wrapped r.w l) (V.fromList (S.split "\n" text))
+  let lines = text |> S.split "\n" |> V.fromList |> V.concatMap (\l -> wrapped r.w l)
   in V.foldl (\buf i ->
     writeIn buf r 0 i style (V.getOr "" lines i)) b (V.range 0 (min r.h (V.len lines)))
 
@@ -267,7 +267,7 @@ wrapped : Int -> String -> Vector String
 wrapped w line
   | w <= 0 = V.empty
   | otherwise =
-    let words = V.filter (\s -> not (S.isEmpty s)) (V.fromList (S.split " " line))
+    let words = line |> S.split " " |> V.fromList |> V.filter (\s -> not (S.isEmpty s))
     in case V.foldl (\acc word -> wrapStep w acc word) (V.empty, "") words of
       (out, cur) -> if S.isEmpty cur and not (V.isEmpty out) then out else V.pushBack out cur
 
@@ -320,7 +320,7 @@ cellText c = case c of { Cell t _ -> t }
 -- A buffer's rows as text alone: what a test compares.
 @pub
 plain : Buffer -> Vector String
-plain b = V.map (\row -> S.join "" (V.toList (V.map cellText row))) (rowsOf b)
+plain b = V.map (\row -> row |> V.map cellText |> V.toList |> S.join "") (rowsOf b)
 
 -- One cell added to a row's text so far and the style turned on.
 showStep : Vector Cell -> (String, String) -> Int -> (String, String)
@@ -348,7 +348,7 @@ lines b = V.map (\row -> rowShown row 0 (V.len row)) (rowsOf b)
 -- for a screen that is the buffer's.
 @pub
 shown : Buffer -> String
-shown b = S.join "\r\n" (V.toList (lines b))
+shown b = b |> lines |> V.toList |> S.join "\r\n"
 
 -- The buffer in the lines below the one the cursor is on, and the cursor
 -- back where it was -- room made for it first, so that at the foot of the
