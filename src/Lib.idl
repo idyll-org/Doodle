@@ -387,10 +387,12 @@ rowChanged x y old new i =
 changed : Int -> Int -> Buffer -> Buffer -> String
 changed x y old new
   | width old != width new or height old != height new =
-    S.join "" (V.toList (V.map (\i ->
-      moveTo x (y + i) ++ V.getOr "" (lines new) i) (V.range 0 (height new))))
+    V.range 0 (height new)
+      |> V.map (\i -> moveTo x (y + i) ++ V.getOr "" (lines new) i)
+      |> V.toList
+      |> S.join ""
   | otherwise =
-    S.join "" (V.toList (V.map (\i -> rowChanged x y old new i) (V.range 0 (height new))))
+    V.range 0 (height new) |> V.map (\i -> rowChanged x y old new i) |> V.toList |> S.join ""
 
 sameCell : Maybe Cell -> Maybe Cell -> Bool
 sameCell a b =
