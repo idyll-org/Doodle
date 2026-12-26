@@ -40,10 +40,8 @@ use Anstyle as A
 
 -- What a caller styles with, so that drawing needs only this package: the
 -- plain style, what changes it, and the colours.
-@pub
-use Anstyle (Style, style, bold, dimmed, italic, underlined, invert, withFg, withBg, on, onDefault)
-@pub
-use Anstyle (Color, AnsiColor)
+@pub use Anstyle (Style, style, bold, dimmed, italic, underlined, invert, withFg, withBg, on, onDefault)
+@pub use Anstyle (Color, AnsiColor)
 use UnicodeWidth as W
 
 -- --- where -------------------------------------------------------------------
