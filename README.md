@@ -16,9 +16,8 @@ use Std.Collections.Vector (Vector)
 
 picker : Vector String -> Int -> Buffer
 picker names chosen =
-  let
-    b = blank 40 8
-    framed = border b (area b) style "find"
+  let b = blank 40 8
+      framed = border b (area b) style "find"
   in list framed (inside (area b)) (V.map (\(n : String) -> (n, style)) names) chosen (bold style)
 
 -- under the line the cursor is on, the cursor left where it was
@@ -27,21 +26,23 @@ main u = putStr (below (picker (V.fromList #["length", "lines", "last"]) 1))
 ```
 
 - **Where**: `rect x y w h`; `inside` is what a border leaves; `columns` and
-  `rows` divide a rectangle among sizes: `Cells n`, `Percent p`, `Share`.
+  `rows` divide a rectangle among sizes: `Size.Cells n`, `Size.Percent p`,
+  `Size.Share`.
 - **Drawing**: `write`, `writeIn` a rectangle, `writeSpans` of several
   styles, `fill`, `border` with a title, `paragraph` wrapped between words,
   `list` with one item chosen and kept in view.
 - **Showing**: `shown` is the whole buffer; `below` puts it in the lines
-  under the cursor's; `changed` is only the cells that differ from the buffer
-  before; `plain` is the text alone, for tests.
-- **The terminal's own words**: `moveTo`, `up`, `down`, `toColumn`,
-  `clearLine`, `clearDown`, `hideCursor`, `showCursor`, `enterScreen`,
-  `leaveScreen`.
+  under the cursor's, and `eraseBelow` clears those lines; `changed` is only
+  the cells that differ from the buffer before; `plain` is the text alone,
+  for tests.
+- **The terminal's own words**: `moveTo`, `up`, `down`, `right`, `toColumn`,
+  `clearLine`, `clearDown`, `clearScreen`, `hideCursor`, `showCursor`,
+  `enterScreen`, `leaveScreen`.
 
 A character is as wide as a terminal shows it: one cell, two, or none for a
 mark that goes on the character before. Widths are
 [UnicodeWidth](https://github.com/idyll-org/UnicodeWidth)'s and styles
-are [Anstyle](https://github.com/idyll-org/Bloom)'s; the ones a caller
+are [Bloom](https://github.com/idyll-org/Bloom)'s; the ones a caller
 starts from -- `style`, `bold`, `dimmed`, `withFg`, the colours -- are handed
 on from here, so drawing needs only this package.
 

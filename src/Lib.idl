@@ -24,8 +24,9 @@
 -- A character is as wide as a terminal shows it (`UnicodeWidth`): one cell,
 -- or two -- and none for a mark that goes on the character before it. What
 -- would fall outside the buffer, or the rectangle it is drawn in, is not
--- drawn. Styles are `Anstyle`'s, and the ones a caller starts from are handed
--- on from here: `style`, `bold`, `dimmed`, `withFg`, the colours.
+-- drawn. Styles are Bloom's (`Anstyle` here), and the ones a caller starts
+-- from are handed on from here: `style`, `bold`, `dimmed`, `withFg`, the
+-- colours.
 
 use Std.Collections.Vector as V
 use Std.Collections.Vector (Vector)
